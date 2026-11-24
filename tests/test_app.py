@@ -153,6 +153,11 @@ def text_of(graph, item_id):
     return next(item["text"] for item in graph["items"] if item["id"] == item_id)
 
 
+def ran_now_flags(answer):
+    """What a result says about whether it ran now: the flags a hive page reads at the top of its detail."""
+    return {"executed_now", "executed"} & set(answer.get("detail") or {})
+
+
 def assert_no_secrets(outputs, tmp_path, caplog, *secrets):
     """None of `secrets` in results, views, logs or any file under tmp_path (store, stderr logs)."""
     blob = json.dumps(outputs) + caplog.text
@@ -489,6 +494,107 @@ def test_reclass_tool_without_a_class_is_still_refused(hive, demo_url):
     assert "reclass" not in hive.program.store_mod.SwarmStore("s1").servers()["demo"]
     still_read = mind(hive, "s1", "read-tool", "k1", server="demo", tool="add", arguments={"a": 1, "b": 1})
     assert still_read["status"] == "done"
+
+
+def test_the_peoples_changes_say_that_they_ran_now(hive, demo_url, guarded_url, fake_authority):
+    """A hive page labels a done result's panel from detail.executed_now, "Ran now" for true (MesTTo on #15; PROGRAMS.md
+    does not name it yet). Every done result of add-server, remove-server, accept-reads, reclass-tool and revoke says
+    true, at the top level of the detail the action gave, all of which it keeps. revoke says so also when there was no
+    sign-in to delete: it ran now all the same."""
+    fake_authority.pending_polls = 0
+
+    def person(action, items, params=None):
+        return run(hive.person_act("s1", PERSON, action, items, params or {}, confirmed=True))
+
+    def ran_now(answer, detail):
+        assert answer["status"] == "done", answer
+        assert answer["detail"] == {**detail, "executed_now": True}
+
+    ran_now(add(hive, "s1", "demo", demo_url), {"server": "demo"})
+    listed = run(hive.person_act("s1", PERSON, "list-tools", ["server:demo"], {}))["detail"]["tools"]["demo"]
+    marked = sorted(tool["name"] for tool in listed if tool.get("review"))   # the server marks them read-only
+    others = sorted(tool["name"] for tool in listed if not tool.get("review"))
+    assert "add" in marked and others
+    ran_now(person("accept-reads", ["tool:demo/add"]), {"accepted": ["add"], "still_write": []})
+    ran_now(person("accept-reads", ["server:demo"]), {"accepted": marked, "still_write": others})
+    ran_now(reclass_on_page(hive, "s1", "demo/add", {"class": "write"}), {})
+    ran_now(add(hive, "s1", "m365", guarded_url, signin=SIGNIN), {"server": "m365"})
+    sign_in(hive, "s1", "m365")
+    deleted = person("revoke", ["server:m365"])
+    assert deleted["message"] == "your sign-in deleted"
+    ran_now(deleted, {})
+    nothing_left = person("revoke", ["server:m365"])
+    assert nothing_left["message"] == "you had no sign-in to delete"
+    ran_now(nothing_left, {})
+    for name in ("demo", "m365"):
+        ran_now(person("remove-server", [f"server:{name}"]), {})
+    assert hive.program.store_mod.SwarmStore("s1").servers() == {}
+
+
+def test_no_other_action_says_whether_it_ran_now(hive, demo_url, guarded_url, fake_authority):
+    """Only the people's changes say whether they ran now, as agreed on #15. connect, with either flow, and
+    list-servers, list-tools, inspect-tool, read-tool and use-tool, run by a person or by a mind, set neither
+    executed_now nor executed. A mind's identical retry of use-tool gets the result the hive recorded, which says
+    nothing of it either."""
+    fake_authority.pending_polls = 0
+    add(hive, "s1", "demo", demo_url)
+    review(hive, "s1", "demo")
+    adding = {"server": "demo", "tool": "add", "arguments": {"a": 1, "b": 2}}
+    note = {"server": "demo", "tool": "create_note", "arguments": {"title": "t", "text": "x"}}
+
+    def person(action, **params):
+        return run(hive.person_act("s1", PERSON, action, ["server:demo"], {"focus": "server:demo", **params}))
+
+    answers = {"person list-servers": person("list-servers"),
+               "person list-tools": person("list-tools"),
+               "person inspect-tool": person("inspect-tool", tool="add"),
+               "person read-tool": person("read-tool", **adding),
+               "person use-tool": person("use-tool", **note),
+               "mind list-servers": mind(hive, "s1", "list-servers", "k1"),
+               "mind list-tools": mind(hive, "s1", "list-tools", "k2", server="demo"),
+               "mind inspect-tool": mind(hive, "s1", "inspect-tool", "k3", server="demo", tool="add"),
+               "mind read-tool": mind(hive, "s1", "read-tool", "k4", **adding),
+               "mind use-tool": write(hive, "s1", "k5", **note),
+               "mind use-tool, retried": mind(hive, "s1", "use-tool", "k5", **note)}   # from the hive's record
+    add(hive, "s1", "m365", guarded_url, signin=SIGNIN)
+    answers["person connect, device code"] = sign_in(hive, "s1", "m365")
+    answers["person connect, browser"] = browser_sign_in(hive, "s1", "m365")[0]
+    for who, answer in answers.items():
+        assert answer["status"] == "done", (who, answer)
+        assert not ran_now_flags(answer), who
+
+
+def test_a_change_that_did_not_run_does_not_say_that_it_ran_now(hive, demo_url):
+    """Only a done result says that it ran now. Each of the five changes, sent from a page that has changed, comes back
+    stale, with the current view and no flag. Refused, or failed with an error, it has none either."""
+    add(hive, "s1", "demo", demo_url)
+    run(hive.person_act("s1", PERSON, "list-tools", ["server:demo"], {}))
+
+    def person(action, items, params=None, base_revision=None):
+        return run(hive.person_act("s1", PERSON, action, items, params or {}, confirmed=True,
+                                   base_revision=base_revision))
+
+    changes = {"add-server": ([], {"name": "other", "url": demo_url}),
+               "remove-server": (["server:demo"], {}),
+               "accept-reads": (["server:demo"], {}),
+               "reclass-tool": (["tool:demo/add"], {"class": "write"}),
+               "revoke": (["server:demo"], {})}
+    for action, (items, params) in changes.items():
+        stale = person(action, items, params, base_revision="r-old")
+        assert stale["status"] == "stale" and "graph" in stale, (action, stale)
+        assert not ran_now_flags(stale), action
+    not_run = {"add-server": person("add-server", [], {"name": "Not a name!", "url": demo_url}),
+               "accept-reads": person("accept-reads", ["tool:demo/create_note"]),   # not marked read-only
+               "reclass-tool": person("reclass-tool", ["tool:demo/add"], {"class": "read"}),
+               "remove-server": person("remove-server", ["server:gone"]),
+               "revoke": person("revoke", ["server:gone"])}
+    assert [answer["status"] for answer in not_run.values()] == ["refused"] * 3 + ["error"] * 2
+    assert not_run["accept-reads"]["detail"] == {"class": "write"}   # a refusal with a detail of its own
+    for action, answer in not_run.items():
+        assert not ran_now_flags(answer), action
+    store = hive.program.store_mod.SwarmStore("s1")
+    kept = store.servers()
+    assert set(kept) == {"demo"} and not kept["demo"].get("reviewed") and not kept["demo"].get("reclass")   # nothing ran
 
 
 # ------------------------------------------------------------------ done #2
@@ -846,7 +952,7 @@ def test_accept_reads_for_one_tool(hive, demo_url):
     unloaded = accept("server:demo")  # a person accepts what they could look at
     assert unloaded["status"] == "refused" and "list-tools" in unloaded["message"]
     mind(hive, "s1", "list-tools", "k1", server="demo")
-    assert accept("tool:demo/add")["detail"] == {"accepted": ["add"], "still_write": []}
+    assert accept("tool:demo/add")["detail"] == {"accepted": ["add"], "still_write": [], "executed_now": True}
     classes = {t["name"]: t["class"] for t in mind(hive, "s1", "list-tools", "k1", server="demo")["detail"]["tools"]["demo"]}
     assert classes["add"] == "read" and classes["get_note"] == "write"
     not_read_only = accept("tool:demo/delete_notes")

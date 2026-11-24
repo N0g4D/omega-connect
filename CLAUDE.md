@@ -135,9 +135,19 @@ The brief, in short:
     done result's panel, "Ran now" for true, "Banked · not run now" for
     false, "Not stated whether this ran now" without it. It came with the
     Tools app; PROGRAMS.md does not name it and the hive's server does not
-    read it. The app does not set it until MesTTo says how it is meant: the
-    hive replays a mind's recorded answer as it was stored, so a stored true
-    would be replayed as well.
+    read it. As MesTTo agreed on #15 (24 Nov 2026), the app sets
+    `executed_now: true` on every done result of add-server, remove-server,
+    accept-reads, reclass-tool and revoke (revoke with nothing to delete
+    too), at the top of the detail the action gives, all of which it keeps
+    (`RAN_NOW_ACTIONS`, applied in `_act`); never on connect or the other
+    actions, nor on a stale, refused or error result. The five are a
+    person's acts on actions without `person_activity`: they reach `act()`
+    directly, with no record, so a retry runs again and true stays honest.
+    The hive replays a mind's recorded answer as it was stored, and use-tool
+    answers a person's retry under the same key from its own record, so a
+    stored true would be replayed as well. A boolean counts as a field to
+    show, so remove-server, reclass-tool and revoke, whose detail was empty,
+    now get the result's panel too (read in the page of 0.38 on 24 Nov).
   - No links, by choice: a result's message and detail are drawn as plain
     text, and nothing an action returns becomes a link. The page links only
     a source's `url`, for references; `open-url` (PROGRAMS.md 9c) is for an
@@ -273,7 +283,7 @@ address of the hive, not done yet.
 
 ```sh
 pip install -r requirements-dev.txt
-python -m pytest -q tests            # 109 tests, ~2 min, localhost only
+python -m pytest -q tests            # 112 tests, ~2 min, localhost only
 python -m pytest -q examples/teams-mcp   # 54 tests, ~1 min, Graph and the hive's routes simulated
 ```
 

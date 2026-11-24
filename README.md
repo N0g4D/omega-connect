@@ -91,6 +91,22 @@ was made, or a call that went out, never becomes an error because of the
 view. A `refused` result carries no view, and a `stale` one the current
 view, as before.
 
+**The people's changes say that they ran now** (MesTTo on #15). A hive page
+labels the panel of a `done` result from `detail.executed_now`, or
+`detail.executed`: *Ran now* for `true`, *Banked · not run now* for
+`false`, and a yellow *Not stated whether this ran now* without either.
+PROGRAMS.md does not name it yet: it is the page's own reading. Every
+`done` result of `add-server`, `remove-server`, `accept-reads`,
+`reclass-tool` and `revoke` (also with no sign-in to delete) has
+`executed_now: true` at the top level of its detail, beside all that the
+detail held. No other action sets it, `connect` included, nor does a
+`stale`, `refused` or `error` result. A person's act on these actions,
+which declare no `person_activity`, reaches the app directly and is
+recorded nowhere, so a retry runs again and `true` stays honest. A mind's
+identical retry of `use-tool` gets the result the hive recorded, and a
+person's retry under the same key the one `use-tool` keeps: a `true` there
+would come back for a call that ran nothing.
+
 On 18 Nov 2026, on build 0.38 and a real tenant, a server was added from
 that page with *Add a server* (the flat fields, with the Microsoft sign-in)
 and signed in to with *Sign in to this server* and the browser choice
@@ -425,6 +441,10 @@ Also in 0.3.0:
   the sign-in address, which the view never shows, and `list-servers`,
   `list-tools`, `inspect-tool`, `read-tool` and `use-tool` when a person
   runs them. An answer to a mind carries none ("Actions", above).
+- **The people's changes say that they ran now:** every `done` result of
+  `add-server`, `remove-server`, `accept-reads`, `reclass-tool` and
+  `revoke` has `detail.executed_now: true`, which a hive page shows as
+  *Ran now* (MesTTo on #15; "Actions", above).
 - **A sign-in in progress ends with its server, or with the person's next
   `connect` on it**, whichever flow started it. 0.2.0 went on asking Microsoft
   about a device code after `remove-server`, and kept the token that came,
@@ -487,7 +507,7 @@ Behaviour that changes for a hive that ran 0.1.0:
 
 ```sh
 pip install -r requirements-dev.txt
-python -m pytest -q tests        # 109 tests, mock MCP servers on localhost, no outside network
+python -m pytest -q tests        # 112 tests, mock MCP servers on localhost, no outside network
 ```
 
 Both suites (this one and `examples/teams-mcp`) pass with MCP SDK 2.3 and
@@ -572,6 +592,7 @@ Coverage of what a hive page can ask for (#14, 0.3.0):
 | The view enters no record: the answer `use-tool` keeps holds none, a retry answered from it gets the view as it is by then, and the trace has nothing of one | `test_the_view_enters_no_record` |
 | A view that cannot be made leaves the act `done`, without one, for the people's actions too; the log names the failure by its type only | `test_a_view_that_fails_leaves_the_act_done` |
 | `connect`'s result carries the code, or the sign-in address, next to that view and never in it | `test_device_code_sign_in_and_revoke`, `test_browser_sign_in_finishes_on_a_loopback_listener` |
+| Every `done` result of `add-server`, `remove-server`, `accept-reads`, `reclass-tool` and `revoke`, also with no sign-in to delete, has `executed_now: true` beside all that its detail held; `connect`, `list-servers`, `list-tools`, `inspect-tool`, `read-tool` and `use-tool`, by a person or a mind, set neither `executed_now` nor `executed`; a `stale`, `refused` or `error` result of the five has neither | `test_the_peoples_changes_say_that_they_ran_now`, `test_no_other_action_says_whether_it_ran_now`, `test_a_change_that_did_not_run_does_not_say_that_it_ran_now` |
 
 Coverage of the browser sign-in on a loopback listener, and of how a sign-in
 in progress ends (0.3.0):

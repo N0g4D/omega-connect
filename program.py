@@ -136,6 +136,14 @@ WRITE_ATTEMPTS = 5
 RETRY_DELAYS = (0.5, 1.0, 2.0, 4.0)
 RETRY_WINDOW = 30.0
 
+# The people's changes say that they ran now: detail.executed_now true on every done result of theirs. A hive page
+# reads it (or detail.executed) for the label of a done result's panel, "Ran now" for true; PROGRAMS.md does not name
+# it yet (MesTTo on #15). They are a person's acts on actions without person_activity: the hive records nothing of
+# them, so a retry runs again and true stays honest. No other action sets it, as agreed there: a mind's identical
+# retry of use-tool gets the result the hive recorded, and a person's retry under the same key the one use-tool keeps,
+# so a true in either would come back for a call that ran nothing.
+RAN_NOW_ACTIONS = ("add-server", "remove-server", "accept-reads", "reclass-tool", "revoke")
+
 
 # =================================================================== describe
 
@@ -775,7 +783,11 @@ async def _act(ctx, action, items, params):
             handler = {"add-server": _add_server, "remove-server": _remove_server, "accept-reads": _accept_reads,
                        "reclass-tool": _reclass_tool, "connect": _connect, "revoke": _revoke}[action]
             result = handler(ctx, swarm, store, items, params)
-            return await result if asyncio.iscoroutine(result) else result
+            result = await result if asyncio.iscoroutine(result) else result
+            if action in RAN_NOW_ACTIONS and result.get("status") == "done":
+                # at the top level of the detail the action gave, which keeps all of it
+                result = {**result, "detail": {**(result.get("detail") or {}), "executed_now": True}}
+            return result
         return _refused(f"unknown action '{action}'")
     except _NoSignin as exc:
         return _refused(exc.message, detail={"type": exc.kind})
