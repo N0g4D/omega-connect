@@ -417,9 +417,12 @@ cd ../omegahive-app-contract-04fc3f2 && python -m hive.programs_check ../omega-c
    of the people's changes (03f5123; contract facts above), and an app has
    no way yet to tell the page that its view changed outside an act, so the
    listener's signed-in page tells the person to reload the hive's page
-   (8e59f38). Still to try on the hive's page, which runs both from its
-   next start: the Ran now label, the panel that remove-server,
-   reclass-tool and revoke now get, and the listener's new page.
+   (8e59f38). Tried on the hive's page on 24 Nov 2026, on build 0.43, which
+   the hive took at 10:24 that morning, with the checkout at 48013bf (the
+   app's trace has the acts from 10:29 to 10:37): the five changes show
+   Ran now, and remove-server, reclass-tool and revoke now open the result's
+   panel; connect keeps the yellow badge; the listener's page shows the new
+   text, and after the reload the server's card shows the sign-in.
 
 Not a step here: the mind skill for native Omega minds is the flagship team's
 (MesTTo on #2: it covers the actions of every app and takes a request up again
