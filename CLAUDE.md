@@ -39,7 +39,7 @@ The brief, in short:
 - An action's `params` in `describe()` names its inputs. PROGRAMS.md 2 of
   04fc3f2 has only words for each; since omegahive #403 (the issue; its pull
   request #416 closed it, MesTTo on #14; read in the Mac test build 0.38, the
-  first with it) an input is words or one
+  first with it, and in 0.43) an input is words or one
   form field in the shape of a property of MCP's elicitation forms (spec
   2025-11-25): a string, number, integer or boolean, one choice (`enum`, or
   `oneOf` of `const` with `title`) or several (an array of them), with
@@ -48,9 +48,10 @@ The brief, in short:
   defaults, sends each in its type, flat, and leaves a blank field out: the
   app checks what it gets. `applies_to: []` is an action on the app itself,
   listed when nothing is selected; no `applies_to` means any kind, or none.
-  The checker and the host's description check (04fc3f2, and 0.38's) look at
-  neither. add-server (on `applies_to: []`), connect and reclass-tool declare
-  theirs. reclass-tool's `class` is a choice with no default (MesTTo on #14):
+  The checker and the host's description check (04fc3f2, 0.38's and 0.43's)
+  look at neither. add-server (on `applies_to: []`), connect and
+  reclass-tool declare theirs. reclass-tool's `class` is a choice with no
+  default (MesTTo on #14):
   the page draws a `oneOf` with titles as a select that starts on no choice
   ("Choose") and sends the `const`; while nothing is chosen the field is
   left out, and the app refuses a call without `class` as it always did.
@@ -90,8 +91,8 @@ The brief, in short:
   was read in that build's `hive/core` and page source on 17 Nov 2026. The
   demo recorded that day ran on 0.34 (116bc87); on 18 Nov it ran with the
   browser sign-in on 0.37 (58b6406), and at 13:44, with the app at 3223244,
-  on 0.38 (d5485da), which the hive has been since 10:37 that day: all three
-  on a real tenant. The
+  on 0.38 (d5485da), which the hive ran from 10:37 that day until it took
+  0.43 (91f790b2) on 24 Nov at 10:24: all three on a real tenant. The
   build updates itself when its owner accepts: `~/OmegaHive/logs/update.log`
   says when, `app/RELEASE_VERSION` which one is installed; look before
   naming a build. A person's confirm act needs a token from
@@ -108,8 +109,19 @@ The brief, in short:
   activating needs `offer`/`bind`/`unbind` hooks, which the app lacks
   (409 hooks_missing). The approval's note wakes only an `asleep` mind, not a
   `created` one. Its `hive/core/program_actions.py` is byte for byte the
-  832b36e copy that the fake host follows, on 0.34, 0.37 and 0.38 too; on
-  0.37 and 0.38 `programs_check.py` is the 04fc3f2 copy's. Read on 18 Nov: up
+  832b36e copy that the fake host follows, on 0.34, 0.37, 0.38 and 0.43
+  too; on 0.37 and 0.38 `programs_check.py` is the 04fc3f2 copy's. Read in
+  0.43 on 24 Nov 2026: its `programs_check.py` runs all the calls of one
+  check on one event loop and awaits a `view()` that is async, and reports
+  the app COMPATIBLE; its `hive/core/programs.py` differs from the 04fc3f2
+  copy only where the app does not reach (test apps, capabilities,
+  artifacts, beliefs, homes), with the description check, `validate_graph`
+  and `validate_result` the same byte for byte, and `test_contract.py`
+  passes with 0.43's in place of 04fc3f2's. Its PROGRAMS.md has reload,
+  enable and disable as an admin's (403 `admin_only`), where the 04fc3f2
+  copy leaves them to the operator, and its `ci-constraints.txt` adds one
+  pin, `pypdf`, which neither the app nor its dependencies install. Nothing
+  in 0.43 asks for a change of the app. Read on 18 Nov: up
   to 0.37 the
   page is as above; 0.38 has the page of omegahive #403, which asks for the
   inputs an action declares and lists the actions on the app itself (add-server,
@@ -164,6 +176,19 @@ The brief, in short:
     it in memory: the panel until it is closed or the person moves on, the
     notice for a few seconds. A mind's act that is no read is stored whole
     in the hive's record, and returned to its identical retry.
+  - Read again in the page of 0.43 on 24 Nov 2026, for when it asks for the
+    view and how it reads the flags: the same for this app. Its graph page
+    asks for the view at the same moments and keeps it after a done result
+    without `graph`. Only a few other apps with a form of their own have a
+    page that asks for it again after each action that is not refused or
+    failed; omega-connect gets no form, since none is registered for it and
+    its kinds have no question or claim role. MesTTo confirmed this reading
+    on #15 (24 Nov 2026, 11:00): 967e40f stays, since it is what keeps the
+    page current after a change. It reads `executed_now` and `executed` as
+    0.38 does, with the same three labels, and a boolean counts as a field
+    to show; 0.43's PROGRAMS.md names neither. Tried on that page the same
+    day (Next steps, 3): the five changes show Ran now, connect the yellow
+    label.
 - Failed writes (Jon on #1): repeat automatically only when the attempt
   certainly did not arrive (a refused connection; for use-tool also a 404
   for a session the server no longer has, which ran nothing, and after which
@@ -184,7 +209,8 @@ The brief, in short:
 
 Reference: https://github.com/omega-flagship/omegahive-schematics (06-apps),
 https://github.com/omega-flagship/omega-tools (template app). The omegahive
-repo (with `hive/PROGRAMS.md` and `hive.programs_check`) opens ~19–20 Nov.
+repo (with `hive/PROGRAMS.md` and `hive.programs_check`) was expected to open
+~19–20 Nov; it is still private on 24 Nov 2026.
 
 ## Layout and design
 

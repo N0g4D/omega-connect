@@ -20,9 +20,12 @@ which the app now finishes by itself on a loopback listener, and declares
 the inputs of `add-server`, `connect` and `reclass-tool` so that a hive page
 can ask for them ([Changes in 0.3.0](#changes-in-030)).
 `hive.programs_check` from a pre-release copy of omegahive (04fc3f2) reports it
-compatible. The contract fixture is not in that copy; the omegahive repository
-opens around 19–20 November. How the hive runs a mind's action is checked
-against `hive/core/program_actions.py` from omegahive main (832b36e).
+compatible, and so does the checker of the Mac test build 0.43 (24 Nov 2026).
+The contract fixture is not in that copy; the omegahive repository was
+expected to open around 19–20 November and is still private on 24 November
+2026. How the hive runs a mind's action is checked
+against `hive/core/program_actions.py` from omegahive main (832b36e), which
+build 0.43 still has unchanged.
 
 ## Actions
 
@@ -75,7 +78,9 @@ it: the hive's person route gives every caller the kind `person`, so the
 operator's `add-server`, `remove-server`, `accept-reads`, `reclass-tool`
 and `revoke` come back with the view too (the hive refuses it `connect` and
 `use-tool`, which declare `approver: "person"`). A hive page keeps the view
-it has unless a `done` result brings one,
+it has unless a `done` result brings one (the Mac test build's graph page
+does so in 0.38 and still in 0.43, where only the forms it has for a few
+other apps ask for the view again after an action),
 and sends that view's revision with its next act. So after `list-tools` the
 tools are on the page at once and the first `accept-reads` passes, where it
 came back `stale`; after `read-tool` and `use-tool` the view has the line
@@ -95,7 +100,11 @@ view, as before.
 labels the panel of a `done` result from `detail.executed_now`, or
 `detail.executed`: *Ran now* for `true`, *Banked · not run now* for
 `false`, and a yellow *Not stated whether this ran now* without either.
-PROGRAMS.md does not name it yet: it is the page's own reading. Every
+PROGRAMS.md does not name it yet: it is the page's own reading, the same in
+the Mac test build 0.38 and 0.43, whose PROGRAMS.md does not name it either.
+On 0.43's page (24 Nov 2026) the five changes below showed *Ran now*,
+`remove-server`, `reclass-tool` and `revoke` with the panel they now get,
+and `connect` kept the yellow label. Every
 `done` result of `add-server`, `remove-server`, `accept-reads`,
 `reclass-tool` and `revoke` (also with no sign-in to delete) has
 `executed_now: true` at the top level of its detail, beside all that the
@@ -554,7 +563,7 @@ Coverage against the brief's definition of done:
 | `use-tool` waiting for approval | `test_use_tool_waits_for_a_person` |
 | An identical retry returning the recorded result | `test_identical_retry_returns_the_recorded_result`, `test_app_level_idempotency_also_holds`, `test_a_recovery_answers_from_the_apps_record_or_the_hives` |
 | Tokens never in results, views or logs | `test_tokens_never_appear_in_results_views_traces_or_logs`, `test_device_code_sign_in_and_revoke`, `test_browser_sign_in_finishes_on_a_loopback_listener` |
-| `programs_check` passes | COMPATIBLE with the pre-release copy: `cd ../omegahive-app-contract-04fc3f2 && python -m hive.programs_check ../omega-connect`, and with the checker of the Mac test build 0.33, which loads the app from `HIVE_PLUGIN_DIRS` (17 Nov 2026). It sees only an empty view, so `test_contract.py` checks fuller views and every result with the hive's validators |
+| `programs_check` passes | COMPATIBLE with the pre-release copy: `cd ../omegahive-app-contract-04fc3f2 && python -m hive.programs_check ../omega-connect`, and with the checker of the Mac test build 0.33, which loads the app from `HIVE_PLUGIN_DIRS` (17 Nov 2026), and of build 0.43 (24 Nov 2026), whose validators `test_contract.py` passes with too. It sees only an empty view, so `test_contract.py` checks fuller views and every result with the hive's validators |
 | Live demo: read a Teams channel, then a write a person approves | run on a real tenant with `examples/teams-mcp/demo.py`, in the repository's fake hive (13 Nov 2026: the channel read, a message posted once approved), and on a scratch hive, as a named person, with `examples/teams-mcp/hive_demo.py`, which makes the mind's calls with the mind's token (the example's README, *On a scratch hive*): recorded on 17 Nov 2026 on the Mac test build 0.34, run again to its end on 18 Nov 2026 on build 0.37 with the browser sign-in of 0.3.0, the tenant's security defaults on, and once more that day on build 0.38, where the server was added and the sign-in made on the app's page, and the script found both in place. `test_demo.py`, `test_hive_demo.py` and the last test of `test_server.py` rehearse it offline |
 
 Coverage of the first review's changes:
@@ -650,7 +659,8 @@ settled points 4 and 6 on issue #1.
    in the Mac test build 0.38, the first to have it, where a server was
    added that way on 18 Nov 2026).
 3. **Verified: `act()` is told who approved.** PROGRAMS.md does not say so;
-   `hive/core/program_actions.py` (832b36e) does. On the minds' route under
+   `hive/core/program_actions.py` (832b36e) does, and the Mac test build
+   0.43 has that file unchanged, byte for byte. On the minds' route under
    "ask", the hive answers `approval_required` with an `approval_id`; when the
    mind repeats the request with that `approval_id`, the hive redeems it once
    and `act()` gets `ctx.actor.approval = {id, binding_digest, approved_by}`,
@@ -706,7 +716,9 @@ settled points 4 and 6 on issue #1.
    adds 13 packages the hive does not pin (`mcp`, `mcp-types`, `httpx2`,
    `httpcore2`, `jsonschema`, `jsonschema-specifications`, `referencing`,
    `rpds-py`, `attrs`, `pyjwt`, `python-multipart`, `sse-starlette`,
-   `truststore`); 1.30 would add 11. The ranges stay as they are.
+   `truststore`); 1.30 would add 11. The ranges stay as they are. The Mac
+   test build 0.43's `ci-constraints.txt` adds one pin, `pypdf`, which
+   neither the app nor its dependencies install.
 
 ## Layout
 
