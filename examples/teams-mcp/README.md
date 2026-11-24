@@ -185,10 +185,10 @@ python examples/teams-mcp/demo.py
    in your browser without printing its address, which carries the tenant and
    client IDs (where no browser opens, it prints the address and says so). Sign
    in and accept: the browser goes back to the app, which listens for it on
-   this machine, and says "You are signed in. You can close this page." The
-   demo asks for nothing more and goes on by itself once the view names who
-   signed in; a sign-in that is declined, or not finished within ten minutes,
-   stops it. The app registration needs the redirect URI of *Before the demo*.
+   this machine, and says "You are signed in." The demo asks for nothing
+   more and goes on by itself once the view names who signed in; a sign-in
+   that is declined, or not finished within ten minutes, stops it. The app
+   registration needs the redirect URI of *Before the demo*.
    Either way the demo then shows the account that the view names.
 3. **list-tools**, where every tool is `write`, then **accept-reads** on the
    definitions just listed: the three reads become `read`, and
@@ -389,6 +389,7 @@ only to the stand-in's memory.
 | browser sign-in: `AADSTS530035` in the browser | the browser's Microsoft session was opened before the tenant's security defaults were on. Sign out of Microsoft (its `logout.srf` page) and in again, or use a private window; with the security defaults on, the browser sign-in then goes through. Verified on 18 Nov 2026: after the sign-out the same browser, not in a private window, went through |
 | browser sign-in: `AADSTS50011` in the browser | the redirect URI `http://localhost` is missing under *Mobile and desktop applications* (*Before the demo*, step 2); the port in the address does not matter |
 | browser sign-in: after the sign-in the browser cannot open `localhost:<port>` | the browser is not on the hive's machine, where the app listens (on a hive shared over a network this sign-in does not work yet: use the device code). Or the app no longer waits: ten minutes have passed, a newer connect of yours replaced the sign-in, or the hive was restarted. Run connect again |
+| browser sign-in: after *You are signed in*, the server's card on the hive's page still says that a sign-in is in progress | the sign-in ended outside an act, and the page does not know: reload it (MesTTo on #15: an app has no way yet to tell the page) |
 | browser sign-in: the page says *The sign-in did not complete* | the sign-in was cancelled or the permissions declined, or Microsoft refused the code. demo.py prints the reason; on a hive it is the `reason` of the last `connect` line in the app's trace (`trace.jsonl` in the swarm's folder under `~/.omega-connect`). `AADSTS7000218` there: `http://localhost` is registered under *Web*, not under *Mobile and desktop applications* |
 | demo.py: `Sign-in failed: nobody finished the sign-in in the browser` | the sign-in address lasts ten minutes: run the demo again |
 | demo.py: the *Identity* line is not `https://login.microsoftonline.com` | `OMEGA_CONNECT_OAUTH_AUTHORITY` is set in the shell (the tests use it): unset it |

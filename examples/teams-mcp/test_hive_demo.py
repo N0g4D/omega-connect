@@ -580,7 +580,7 @@ def sign_in(run: HiveDemoRun, platform) -> None:
     run.send("y")
     run.expect("the demo goes on by itself.")
     status, page = demo_tests.browse(demo_tests.authorize(platform, run.browser_address()))
-    assert status == 200 and "You can close this page" in page
+    assert status == 200 and "You are signed in." in page
 
 
 def shown_nowhere(run: HiveDemoRun, hive: HiveRoutes, *more: str) -> None:

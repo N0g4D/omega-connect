@@ -1579,7 +1579,7 @@ def test_browser_sign_in_finishes_on_a_loopback_listener(hive, guarded_url, fake
     assert "not signed in; a sign-in started by" in text_of(waiting, "server:m365")
     landed = fake_authority.authorize(address)  # the person signs in, and their browser comes back
     status, page = browse(landed)
-    assert status == 200 and "You can close this page" in page
+    assert status == 200 and "You are signed in." in page
     assert AUTH_CODE not in page and query["state"] not in page  # nothing of the request
     [sent] = fake_authority.redemptions
     assert sent["code"] == AUTH_CODE and len(sent["code_verifier"]) >= 43
@@ -1617,6 +1617,24 @@ def test_the_browser_sign_ins_message_says_what_to_do_before_the_address(hive, g
     for said in ("in a browser on the hive's machine", "sign in", f"within {minutes} minutes", "completes on its own"):
         assert said in before_it, said
     assert "://" not in before_it   # no address, in part or whole, among the words
+
+
+def test_the_signed_in_page_says_to_reload_the_hives_page(hive, guarded_url, fake_authority):
+    """A browser sign-in ends outside an act, and an app has no way yet to tell a hive page that its view changed
+    (MesTTo on #15): the page goes on showing the sign-in in progress until it is loaded again. So the page the listener
+    answers with starts with "You are signed in.", which demo.py and hive_demo.py quote, then says to go back to the
+    hive's page and reload it, and that this one can be closed: two sentences at most, the same fixed text whatever the
+    request."""
+    add(hive, "s1", "m365", guarded_url, signin=SIGNIN)
+    started, query = browser_sign_in(hive, "s1", "m365")
+    status, page = browse(fake_authority.authorize(started["detail"]["authorization_url"]))
+    assert status == 200 and page.encode() == hive.program.oauth_mod.SIGNED_IN_PAGE.partition(b"\r\n\r\n")[2]
+    text = page[page.index("<p>") + len("<p>"):page.index("</p>")]
+    assert text.startswith("You are signed in. ")
+    for said in ("go back to the hive's page", "reload it", "close this page"):
+        assert said in text.lower(), said
+    assert len(re.findall(r"[.!?](?=\s|$)", text)) <= 2   # two sentences at most
+    assert AUTH_CODE not in page and query["state"] not in page
 
 
 def test_only_the_redirect_with_its_state_completes_a_browser_sign_in(hive, guarded_url, fake_authority):

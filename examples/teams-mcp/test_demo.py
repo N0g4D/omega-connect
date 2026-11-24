@@ -369,7 +369,7 @@ def test_the_browser_sign_in_opens_the_page_and_the_demo_goes_on_once_the_browse
     assert re.fullmatch(r"http://localhost:[0-9]+", query["redirect_uri"])
     assert browse(f"{query['redirect_uri']}/favicon.ico")[0] == 400  # what a browser may ask for besides
     status, page = browse(authorize(platform, address))
-    assert status == 200 and "You can close this page" in page
+    assert status == 200 and "You are signed in." in page
     run.expect(f"Sign-in: oauth-device (signed in by user:ada, as {ACCOUNT}; minds use this sign-in)")
     run.expect("Which team? [1-2]: ")
     run.send("1", "", "y")  # the team, the default text, the approval

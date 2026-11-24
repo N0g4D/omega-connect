@@ -129,7 +129,11 @@ The brief, in short:
     it keeps the view it has. It sends that view's revision as
     `base_revision` with every act, whatever the action, and knows nothing
     of `effect`. Hence the rule above: List tools left the page without the
-    tools, and the first accept-reads from it came back `stale`.
+    tools, and the first accept-reads from it came back `stale`. An app has
+    no way yet to tell it that the view changed outside an act (MesTTo on
+    #15): after a sign-in, which completes outside one, the server's card
+    says that it is in progress until the page is loaded again, and the
+    listener's page after a browser sign-in tells the person to reload it.
   - `executed_now` (or `executed`) is a convention of the page, outside the
     contract: a boolean at the top of `detail` that sets the label of a
     done result's panel, "Ran now" for true, "Banked · not run now" for
@@ -283,7 +287,7 @@ address of the hive, not done yet.
 
 ```sh
 pip install -r requirements-dev.txt
-python -m pytest -q tests            # 112 tests, ~2 min, localhost only
+python -m pytest -q tests            # 113 tests, ~2 min, localhost only
 python -m pytest -q examples/teams-mcp   # 54 tests, ~1 min, Graph and the hive's routes simulated
 ```
 

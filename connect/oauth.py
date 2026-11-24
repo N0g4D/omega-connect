@@ -172,7 +172,7 @@ def finish_browser_flow(tenant: str, client_id: str, scopes: list[str], signin: 
 
 
 def _page(status: str, text: str) -> bytes:
-    """A whole HTTP answer with a page of one sentence."""
+    """A whole HTTP answer with a page of one paragraph."""
     body = ('<!doctype html>\n<html lang="en"><head><meta charset="utf-8"><title>omega-connect</title></head>'
             f"<body><p>{text}</p></body></html>\n").encode("utf-8")
     head = (f"HTTP/1.1 {status}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {len(body)}\r\n"
@@ -181,8 +181,11 @@ def _page(status: str, text: str) -> bytes:
     return head.encode("ascii") + body
 
 
-# All that a LoopbackListener ever answers: fixed, with nothing of the request in it.
-SIGNED_IN_PAGE = _page("200 OK", "You are signed in. You can close this page.")
+# All that a LoopbackListener ever answers: fixed, with nothing of the request in it. The sign-in ends outside an act,
+# and an app has no way yet to tell a hive page that its view changed (MesTTo on #15): the page goes on showing the
+# sign-in in progress until it is loaded again, so the person is told to reload it. The demos quote the first sentence.
+SIGNED_IN_PAGE = _page("200 OK", "You are signed in. Go back to the hive's page and reload it to see your sign-in; "
+                                 "you can close this page.")
 FAILED_PAGE = _page("400 Bad Request", "The sign-in did not complete. You can close this page; to try again, "
                                        "run connect again.")
 REFUSED_PAGE = _page("400 Bad Request", "This address only takes the answer to a sign-in in progress.")

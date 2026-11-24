@@ -314,7 +314,11 @@ message in a notice, which cuts a long address short. They sign in, their
 browser comes back to the listener with a code, and the app trades the code
 for tokens, with its PKCE verifier and the same redirect address, and keeps
 them under that person. As with the device code, the sign-in completes on
-its own.
+its own. The hive's page does not hear of it: a sign-in ends outside an
+act, and an app has no way yet to tell a page that its view changed
+(MesTTo on #15), so the server's card says that a sign-in is in progress
+until the page is loaded again, which the listener's page tells the person
+to do.
 
 The listener:
 
@@ -329,7 +333,8 @@ The listener:
   listener gives up. Each connection is served on its own, so one that sends
   nothing holds up no other.
 - with the state and a code, trades the code, keeps the sign-in and answers
-  "You are signed in. You can close this page." With the state and an error
+  "You are signed in. Go back to the hive's page and reload it to see your
+  sign-in; you can close this page." With the state and an error
   from Microsoft (the person declined, say), or when Microsoft refuses the
   code, it puts the failure in the trace and answers with an error page.
 - answers with fixed pages that carry nothing of the request, and logs
@@ -507,7 +512,7 @@ Behaviour that changes for a hive that ran 0.1.0:
 
 ```sh
 pip install -r requirements-dev.txt
-python -m pytest -q tests        # 112 tests, mock MCP servers on localhost, no outside network
+python -m pytest -q tests        # 113 tests, mock MCP servers on localhost, no outside network
 ```
 
 Both suites (this one and `examples/teams-mcp`) pass with MCP SDK 2.3 and
@@ -601,6 +606,7 @@ in progress ends (0.3.0):
 |---|---|
 | The sign-in completes on the listener: redirect address `http://localhost:<port>`, PKCE and state, the same redirect address when the code is traded, the sign-in kept under the person who ran `connect`, a fixed page for the browser; the address only in the `connect` result; no code or token in results, views, traces or logs | `test_browser_sign_in_finishes_on_a_loopback_listener` |
 | The message of the browser sign-in says first what to do, where and within how long, and ends with the address, which is in the detail too | `test_the_browser_sign_ins_message_says_what_to_do_before_the_address` |
+| The page the browser gets once signed in starts with "You are signed in.", then says to go back to the hive's page and reload it, and that it can be closed: two sentences at most, the same fixed text whatever the request | `test_the_signed_in_page_says_to_reload_the_hives_page` |
 | Only a GET with the sign-in's state completes it: an icon request, a wrong, missing or repeated state, another path, another method or bytes that are no request get one fixed error page, which carries nothing of the request, and leave the sign-in waiting | `test_only_the_redirect_with_its_state_completes_a_browser_sign_in` |
 | A connection that sends nothing, or half a request, holds up no sign-in | `test_a_connection_that_sends_no_request_holds_up_no_sign_in` |
 | An error from Microsoft, in the redirect or when the code is traded: in the trace, a fixed page that repeats none of it, the listener closed | `test_a_browser_sign_in_that_ends_with_an_error_is_traced_and_closed` |
