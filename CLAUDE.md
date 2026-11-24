@@ -118,8 +118,8 @@ The brief, in short:
   flat fields of a Microsoft sign-in, and connect with the browser choice.
   `hive_demo.py` then found the server and the sign-in in place; where it
   finds none, it sends add-server and connect itself, on any of these
-  builds. reclass-tool's choice was declared after that run, and no page
-  has sent it yet (Next steps, 3).
+  builds. reclass-tool's choice was declared after that run, and the page
+  of 0.38 sent it that afternoon (Next steps, 3).
 - What the page of 0.38 does with an action's result, read in the build's
   page source and `hive/core` on 18 Nov 2026; PROGRAMS.md says none of it
   unless noted:
@@ -396,16 +396,30 @@ cd ../omegahive-app-contract-04fc3f2 && python -m hive.programs_check ../omega-c
    After that run: reclass-tool declares its input `class` as a choice
    (write, hidden, default; no default), as MesTTo confirmed on #14, and
    `hive_demo.py` no longer says at add-server that the page has no form for
-   its inputs. Still to try: that choice on the hive's page, which the hive
-   has had since it started again at 14:55 that day.
-   Later that day, on the hive started again at 14:55 with the checkout at
-   50bb224: List tools from the page listed the tools in the result's panel
-   and left the view without them, until the page was loaded again. So
-   every done act of a person now carries the view, never a mind's (the
+   its inputs. Done on the hive's page that afternoon, on the hive started
+   again at 14:55 with the checkout at 50bb224 (Alessio on #15): the select
+   opens on "Choose" with the three choices, Hidden makes the tool `Class:
+   hidden`, Back to default makes it read again, and the form sent with no
+   choice is refused with "class must be write, hidden or default".
+   On that hive, List tools from the page listed the tools in the result's
+   panel and left the view without them, until the page was loaded again.
+   So every done act of a person now carries the view, never a mind's (the
    contract facts above have what the page of 0.38 does with a result), and
    connect's message for the browser sign-in ends with the address, where
-   it had it in the middle. The hive has both from its next start: still to
-   try on its page.
+   it had it in the middle. Done on the page after the hive started again
+   with the checkout at 0434bac (Alessio on #15; the app's trace has the
+   accept-reads at 17:02 and three sign-ins from 17:09 to 17:14): List
+   tools puts the tools on the page at once, accept-reads passes at the
+   first confirm, the sign-in's notice starts with what to do, and the
+   browser sign-in still completes on the listener.
+   24 Nov 2026: MesTTo answered on #15 the two questions asked there on 18
+   Nov. executed_now is the page's own reading, now true on the done results
+   of the people's changes (03f5123; contract facts above), and an app has
+   no way yet to tell the page that its view changed outside an act, so the
+   listener's signed-in page tells the person to reload the hive's page
+   (8e59f38). Still to try on the hive's page, which runs both from its
+   next start: the Ran now label, the panel that remove-server,
+   reclass-tool and revoke now get, and the listener's new page.
 
 Not a step here: the mind skill for native Omega minds is the flagship team's
 (MesTTo on #2: it covers the actions of every app and takes a request up again
