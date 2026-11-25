@@ -440,7 +440,7 @@ def test_the_demo_through_omega_connect(program, url, graph, tmp_path, monkeypat
         ("list_teams", "list_channels", "read_channel_messages", "post_channel_message"), "write")
     accepted = person("accept-reads", ["server:teams"], {})  # a person looks at the tools and accepts the reads
     assert accepted["detail"] == {"accepted": ["list_channels", "list_teams", "read_channel_messages"],
-                                  "still_write": ["post_channel_message"]}
+                                  "still_write": ["post_channel_message"], "executed_now": True}
     tools = mind("list-tools", "k1", server="teams")["detail"]["tools"]["teams"]
     assert {tool["name"]: tool["class"] for tool in tools} == {
         "list_teams": "read", "list_channels": "read", "read_channel_messages": "read",
